@@ -1,0 +1,33 @@
+# Modern AI Engineering and Retrieval-Augmented Generation (RAG)
+
+## Introduction to Modern AI Engineering
+AI engineering has evolved from solely training massive neural networks to orchestrating foundation models with domain-specific data and reliable tooling. In modern software systems, large language models (LLMs) like Google Gemini are widely used to analyze text, answer complex queries, and assist in automated decision-making. However, general-purpose LLMs have fundamental limitations: their internal training data has a fixed knowledge cutoff date, and they lack access to proprietary, private, or rapidly updating organizational documents. Furthermore, when asked about unfamiliar facts, LLMs are susceptible to hallucinations—generating confident but incorrect assertions.
+
+## What is Retrieval-Augmented Generation (RAG)?
+Retrieval-Augmented Generation, commonly referred to as RAG, is an architectural pattern that bridges the gap between external private knowledge and large language models. Instead of retraining or fine-tuning models at immense computational cost, RAG dynamically retrieves the most relevant pieces of information from an external knowledge repository and inserts them directly into the context window of the prompt sent to the LLM.
+
+A standard RAG pipeline consists of three primary stages:
+1. Ingestion: Raw source documents (such as text files, knowledge base articles, or internal memos) are parsed, validated, and segmented into bite-sized units called chunks.
+2. Indexing: Each chunk is converted into a high-dimensional vector representation using a specialized embedding model (such as Google's text-embedding-004). These vectors and their corresponding text segments are indexed into a vector database like ChromaDB.
+3. Retrieval and Generation: When a user submits an inquiry, the question is transformed into an embedding vector, the vector store searches for chunks with the highest semantic similarity (using distance metrics like cosine similarity), and the retrieved excerpts are formatted into a grounded prompt for the generative LLM (such as Gemini 2.5 Flash).
+
+## Best Practices for Chunking and Text Preprocessing
+Chunking is the process of splitting lengthy documents into smaller passages suitable for semantic search. If chunks are too small (e.g., 20 words), critical context and relational meaning are lost. Conversely, if chunks are too large (e.g., 5,000 words), semantic similarity calculations become diluted, and extraneous noise is injected into the model's context window.
+
+For general technical documentation, industry practitioners recommend:
+- Chunk sizes between 500 and 800 characters, which roughly correspond to 80 to 130 words.
+- A chunk overlap of 50 to 100 characters. Overlap ensures that sentences or thoughts situated at chunk boundaries are not truncated abruptly, preserving continuity between adjacent segments.
+- Attaching structured metadata to each chunk, including source file paths, chunk indices, and character counts, to assist in provenance tracking and debugging.
+
+## Vector Embeddings and Vector Databases
+An embedding model maps textual strings into a continuous dense vector space where semantic similarity corresponds to geometric proximity. Google's text-embedding-004 model generates 768-dimensional vectors that capture nuanced lexical and conceptual relationships. For example, the terms "machine learning engineer" and "AI developer" produce vectors that lie close together in Euclidean space, even though they share few identical characters.
+
+To store and retrieve these embeddings efficiently at scale, developers employ vector databases such as ChromaDB. ChromaDB is a lightweight, open-source embedding database that can run completely embedded in a local Python process. It persists collections to disk without requiring external database servers or cloud infrastructure. When performing retrieval, ChromaDB executes approximate nearest neighbor (ANN) searches using cosine distance or squared L2 distance, ranking stored document chunks by relevance to the incoming query embedding.
+
+## Grounded Prompting and Hallucination Mitigation
+Retrieval alone is insufficient if the language model ignores the retrieved context. Grounded prompting is the deliberate practice of framing the context and user question within strict constraints. A robust prompt instructs the model:
+- To base its reasoning exclusively on the provided context excerpts.
+- To clearly state that the information was not found in the document whenever the context does not supply the answer.
+- To avoid speculation or unverified extrapolations.
+
+By grounding LLMs in verified reference documents, systems achieve higher accuracy, build user trust, and provide transparent traceability back to source literature.
